@@ -1216,7 +1216,7 @@ function placeRoom(pt,SW,SH,k){const FL=SH*(pt?.56:.68),P=FL/(pt?2.2:1.95),H0=FL
  {const fl=document.querySelector('.rm-floor');fl.style.top=FL+'px';fl.style.perspective=(D0*P).toFixed(1)+'px';fl.style.perspectiveOrigin=`50% ${(-1.5*P).toFixed(1)}px`;const fi=fl.firstElementChild;fi.style.height=((D0-.05)*P).toFixed(1)+'px';fi.style.setProperty('--pl',(.96*P).toFixed(1)+'px')}
  at(g('rmCase'),pt?.78:.83,.35,.66,1764/700);
  const d=at(g('rmDesk'),pt?.36:.52,.7,1.2,631/900);
- at(g('rmProj'),pt?.16:.12,pt?1.25:.9,.36,1008/900);
+ at(g('rmProj'),pt?.12:.085,pt?1.25:.9,.36,1008/900);
  at(g('rmBox'),pt?.4:.24,pt?1.25:.9,.58,554/900);
  const fr=(id,cx,top,w,h)=>Object.assign(g(id).style,{left:(cx-w/2).toFixed(1)+'px',top:top.toFixed(1)+'px',width:w.toFixed(1)+'px',height:h.toFixed(1)+'px','--fw':(.03*P).toFixed(1)+'px','--mat':(.035*P).toFixed(1)+'px'});
  const winL=SW*(pt?.42:.37)-(pt?.85:1.1)*P/2,visL=Math.max(pt?0:-9999,SW/2-innerWidth/(2*k))+.12*P,gap=.2*P,h1=(pt?.4:.6)*P,w2=h1*1.5,top=FL-(pt?1.85:1.72)*P;
@@ -1239,7 +1239,7 @@ function roomPortrait(P,fr,g){
  pl('rmDesk',60,925,430,631/900);
  pl('rmCase',640,860,175,1764/700);
  // 床の段：映写機と木箱
- pl('rmProj',70,1280,190,1008/900);
+ pl('rmProj',55,1280,190,1008/900);
  pl('rmBox',320,1280,290,554/900);
 }
 (function(){const p=document.getElementById('rmPins'),ps=WORKS.filter(w=>/^works\/(summer|photo)-/.test(w.src||'')).slice(0,24),rr=seeded(21);ps.forEach(w=>{const i=document.createElement('i');i.style.setProperty('--im',`url("${w.src}")`);i.style.removeProperty('background');i.style.setProperty('--r',((rr()-.5)*8).toFixed(1)+'deg');p.appendChild(i)})})();
