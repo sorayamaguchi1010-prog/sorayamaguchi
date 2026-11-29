@@ -323,7 +323,7 @@ html,body{overscroll-behavior:none;touch-action:pan-x pan-y}
 .obj .back{background:#ece5d6;display:grid;place-items:center;color:#5b5145;font:italic 300 15px "Cormorant Garamond",serif;letter-spacing:.1em}
 .obj .back img{width:30%;opacity:.55;filter:invert(1) sepia(.4)}
 .obj .side{background:repeating-linear-gradient(var(--sd,0deg),#e6dece 0 1px,#d6ccb8 1px 2px,#efe8da 2px 4px)}
-.obj{filter:drop-shadow(0 30px 30px rgba(0,0,0,.45))}
+.stage>.obj{filter:none}.stage:has(>.obj){filter:drop-shadow(0 30px 30px rgba(0,0,0,.45))}
 .over .stage+.v-hint{margin-top:-6px}@media(max-width:600px){.stage{height:60vh}}.v-hint{margin:0;font-size:11px;letter-spacing:.18em;color:rgba(251,247,238,.5)}
 
 
@@ -386,6 +386,9 @@ html.dark-top{background-image:none!important;background-color:var(--top)!import
 #hrView .hr-book.sheet .sp,#hrView .hr-book.sheet .pg{display:none}#hrView .hr-book.sheet{transform:rotate(-2.5deg)}#hrView .hr-book.sheet:hover,#hrView .hr-book.sheet:focus-visible{transform:rotate(-1deg) translateY(-8px)}#hrView .hr-book.sheet .cv{border-radius:0;box-shadow:0 16px 28px rgba(0,0,0,.5)}
 #hrView:not(.lib) #hrBook3,#hrView:not(.lib) .lib-only{display:none}
 #hrView.lib .hr-books{flex-wrap:wrap;justify-content:center;gap:clamp(22px,3.4vw,54px) clamp(18px,3vw,48px);max-width:min(1100px,94vw)}#hrView.lib #hrBook1,#hrView.lib #hrBook2,#hrView.lib #hrBook3{display:none}#hrView.lib .hr-book{width:min(190px,13vw,calc((100vh - 300px) / 2 * .5625))}#hrView.lib .hr-books{max-width:calc(4 * min(190px,13vw,calc((100vh - 300px) / 2 * .5625)) + 3 * clamp(18px,3vw,48px) + 4px);flex-wrap:wrap}#hrView .hr-book .nm{display:none}#hrView .hr-title{font-style:normal}#hrView.lib .hr-book .nm{font-size:10px;letter-spacing:.14em;white-space:nowrap;top:calc(100% + 12px)}#hrView.lib .hr-wrap{gap:2.4vh}@media(max-width:600px){#hrView.lib .hr-books{row-gap:26px;column-gap:16px}#hrView.lib .hr-book{width:min(27vw,calc((100vh - 300px) / 3 * .5625))}#hrView.lib .hr-books{max-width:94vw;flex-wrap:wrap}#hrView.lib .hr-book .nm{font-size:9px;letter-spacing:.06em;white-space:normal;left:-14%;right:-14%;line-height:1.6}}
+#view{z-index:24}
+.face.back.paper-back{background:linear-gradient(rgba(238,234,226,.86),rgba(232,227,217,.86)),url(tex/paper.webp) center/cover;display:block;box-shadow:inset 0 0 40px rgba(120,100,70,.12)}.face.back.paper-back img.ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.13;filter:grayscale(1) blur(1.2px);mix-blend-mode:multiply}
+.obj.ispaper .face.side{background:#ddd8cd}
 </style>
 </head>
 <body>
@@ -976,11 +979,11 @@ function viewer3D(it){
  const obj=document.createElement('div');obj.className='obj';stage.appendChild(obj);
  const img=new Image();img.alt=it.title||'';img.src=it.src;img.draggable=false;
  let rx=-8,ry=14,z=1,vx=0,vy=0,dragging=false,idle=true,raf=0,t0=performance.now();const pts=new Map();let pinch=null;
- function build(){const sw=stage.clientWidth*.9,sh=stage.clientHeight*.92,ar=img.naturalWidth/img.naturalHeight||1;let w=sw,h=w/ar;if(h>sh){h=sh;w=h*ar}w=Math.round(w);h=Math.round(h);const D=it.frame?Math.round(Math.min(w,h)*.075):Math.max(8,Math.round(Math.min(w,h)*.022));
-  obj.style.width=w+'px';obj.style.height=h+'px';obj.innerHTML='';obj.classList.toggle('isframe',!!it.frame);
+ function build(){const sw=stage.clientWidth*.9,sh=stage.clientHeight*.92,ar=img.naturalWidth/img.naturalHeight||1;let w=sw,h=w/ar;if(h>sh){h=sh;w=h*ar}w=Math.round(w);h=Math.round(h);const D=it.frame?Math.round(Math.min(w,h)*.075):it.paper?2:Math.max(8,Math.round(Math.min(w,h)*.022));
+  obj.style.width=w+'px';obj.style.height=h+'px';obj.innerHTML='';obj.classList.toggle('isframe',!!it.frame);obj.classList.toggle('ispaper',!!it.paper);
   const f=(cls,css)=>{const d=document.createElement('div');d.className='face '+cls;d.style.cssText=css;obj.appendChild(d);return d};
   const fr=f('front',`width:${w}px;height:${h}px;transform:translateZ(${D/2}px)`);fr.appendChild(img);if(it.frame){const fb=Math.round(Math.min(w,h)*.075);img.style.cssText+=`;position:absolute;left:${fb}px;top:${fb}px;width:${w-2*fb}px;height:${h-2*fb}px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 0 ${fb*.6}px rgba(0,0,0,.65)`;fr.classList.add('framed');fr.style.setProperty('--fb',fb+'px')}
-  const bk=f('back',`width:${w}px;height:${h}px;transform:rotateY(180deg) translateZ(${D/2}px)`);const lg=new Image();lg.src='logo.png';lg.alt='';bk.appendChild(lg);
+  const bk=f('back',`width:${w}px;height:${h}px;transform:rotateY(180deg) translateZ(${D/2}px)`);if(it.paper){bk.classList.add('paper-back');const ghost=new Image();ghost.src=it.src;ghost.alt='';ghost.className='ghost';bk.appendChild(ghost)}else{const lg=new Image();lg.src='logo.png';lg.alt='';bk.appendChild(lg)}
   f('side',`width:${D}px;height:${h}px;left:${(w-D)/2}px;transform:rotateY(90deg) translateZ(${w/2}px);--sd:90deg`);
   f('side',`width:${D}px;height:${h}px;left:${(w-D)/2}px;transform:rotateY(-90deg) translateZ(${w/2}px);--sd:90deg`);
   f('side',`width:${w}px;height:${D}px;top:${(h-D)/2}px;transform:rotateX(90deg) translateZ(${h/2}px)`);
@@ -1161,7 +1164,7 @@ function hrGo(d){const n=hrLeaves.length,max=hrSpread?n:n-1,to=Math.max(0,Math.m
 function hrOpen(b){HR1=HRB[b];hrAr=HRAR[b];hrAt=0;hrView.classList.add('reading');hrBuild();HR1.forEach(f=>{const i=new Image();i.src=f})}
 function openKenso(){hrMode(false);hrView.classList.add('solo');show(hrView);hrOpen(2)}
 document.getElementById('cars').addEventListener('click',openKenso);
-[0,1,2,3,4,5,6,7,8,9,10].forEach(b=>document.getElementById('hrBook'+(b+1)).addEventListener('click',()=>{hrView.classList.remove('solo');HR1=HRB[b];hrAr=HRAR[b];hrAt=0;hrView.classList.add('reading');hrBuild();HR1.forEach(f=>{const i=new Image();i.src=f})}));
+[0,1,2,3,4,5,6,7,8,9,10].forEach(b=>document.getElementById('hrBook'+(b+1)).addEventListener('click',()=>{if(HRB[b].length===1){openWork({it:{src:HRB[b][0],kind:'photo',ar:9/16,title:'',paper:true}});return}hrView.classList.remove('solo');HR1=HRB[b];hrAr=HRAR[b];hrAt=0;hrView.classList.add('reading');hrBuild();HR1.forEach(f=>{const i=new Image();i.src=f})}));
 document.getElementById('hrBack').addEventListener('click',()=>hrView.classList.remove('reading'));
 document.getElementById('hrPrev').addEventListener('click',()=>hrGo(-1));document.getElementById('hrNext').addEventListener('click',()=>hrGo(1));
 /* 寄る：ホイール・ピンチ・ダブルクリック・＋−、寄っているときはドラッグで動かす */
