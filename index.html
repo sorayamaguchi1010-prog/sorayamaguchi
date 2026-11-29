@@ -389,6 +389,7 @@ html.dark-top{background-image:none!important;background-color:var(--top)!import
 #view{z-index:24}
 .face.back.paper-back{background:linear-gradient(rgba(238,234,226,.86),rgba(232,227,217,.86)),url(tex/paper.webp) center/cover;display:block;box-shadow:inset 0 0 40px rgba(120,100,70,.12)}.face.back.paper-back img.ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.13;filter:grayscale(1) blur(1.2px);mix-blend-mode:multiply}
 .obj.ispaper .face.side{background:#ddd8cd}
+.prop .hut-label:not(.river-label){bottom:100%;transform:translate(-50%,-10px)!important;line-height:1}.prop:hover .hut-label:not(.river-label),.prop:focus-visible .hut-label:not(.river-label){transform:translate(-50%,-14px)!important}
 </style>
 </head>
 <body>
@@ -1068,7 +1069,7 @@ function placeMobile(){const base=VH-(parseFloat(getComputedStyle(document.docum
 const SCN=[ // 実寸の幅(m)、縦横比、PC位置(写真上の割合)、スマホ位置(画面の割合)
  {id:'hut',  mw:4.2, ar:596/900*.96, d:[.2,.735],  m:[.19,-150]},
  {id:'kid',  mw:.62,  ar:360/318,     d:[.5,.8], m:[.5,-104], ms:1.75},
- {id:'post', mw:.62, ar:420/278,     d:[.9,.8], m:[.9,-44]}];
+ {id:'post', mw:.62, ar:420/278,     d:[.9,.8], m:[.8,-44]}];
 function placeScene(){const mob=W<600,Y0=ip([0,BG.h*.66])[1],K=mob?.42:.78;
  for(const o of SCN){const el=document.getElementById(o.id);if(!el)continue;let x,y;
   if(mob){x=W*o.m[0];y=VH+o.m[1]}else{const p=ip([o.d[0]*BG.w,o.d[1]*BG.h]);x=p[0];y=Math.min(p[1],VH-60)}
