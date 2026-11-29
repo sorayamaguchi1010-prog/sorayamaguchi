@@ -383,6 +383,7 @@ html.dark-top{background-image:none!important;background-color:var(--top)!import
 .pj-sel{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;max-width:min(300px,70vw);padding-right:2px}
 .prop .hut-label:not(.river-label),#hut .hut-label,#board .hut-label{font-family:"Shippori Mincho","Zen Old Mincho",serif;font-weight:400;font-size:11px;letter-spacing:.24em}
 @media(max-width:600px){.prop .hut-label:not(.river-label),#hut .hut-label,#board .hut-label{font-size:10px;letter-spacing:.2em}}
+#hrView:not(.lib) #hrBook3{display:none}
 </style>
 </head>
 <body>
@@ -435,6 +436,7 @@ html.dark-top{background-image:none!important;background-color:var(--top)!import
   <button type="button" class="rm-item rm-photos" id="rmWall" aria-label="写真"><span class="rm-pins" id="rmPins"></span><span class="rm-label">写真</span></button>
   <button type="button" class="rm-item" id="rmCase" aria-label="本棚（憶録）"><img src="bookcase.webp" alt=""><span class="rm-label">本棚</span></button>
   <button type="button" class="rm-item" id="rmDesk" aria-label="note"><img src="desk.webp" alt=""><span class="rm-label">note</span></button>
+  <button type="button" class="rm-item" id="rmLib" aria-label="憶録の本を読む"><img src="smallcase.webp" alt=""><span class="rm-label">憶録の本</span></button>
   <button type="button" class="rm-item" id="rmProj" aria-label="映写機"><img src="projector.webp" alt=""><span class="rm-label">映写機</span></button>
   <button type="button" class="rm-item" id="rmBox" aria-label="憶録の棚（Instagram）"><img src="box.webp" alt=""><span class="rm-label">憶録</span></button>
  </div>
@@ -490,8 +492,9 @@ html.dark-top{background-image:none!important;background-color:var(--top)!import
    <h2 class="hr-title">Hirose River</h2>
    <p class="hr-sub">広 瀬 川 ・ 前 橋</p>
    <div class="hr-books">
-    <button type="button" class="hr-book" id="hrBook1" aria-label="一冊目を開く"><span class="sp"></span><span class="pg"></span><span class="cv" style="background-image:url(hirose/01.webp)"></span><span class="nm">一 冊 目 ・ 2022</span></button>
-    <button type="button" class="hr-book" id="hrBook2" aria-label="二冊目を開く"><span class="sp"></span><span class="pg"></span><span class="cv" style="background-image:url(mgt/01.webp)"></span><span class="nm">二 冊 目 ・ 2023</span></button>
+    <button type="button" class="hr-book" id="hrBook1" aria-label="一冊目を開く"><span class="sp"></span><span class="pg"></span><span class="cv" style="background-image:url(hirose/01.webp)"></span><span class="nm" data-hr="一 冊 目 ・ 2022" data-lib="Hirose River ・ 2022">一 冊 目 ・ 2022</span></button>
+    <button type="button" class="hr-book" id="hrBook2" aria-label="二冊目を開く"><span class="sp"></span><span class="pg"></span><span class="cv" style="background-image:url(mgt/01.webp)"></span><span class="nm" data-hr="二 冊 目 ・ 2023" data-lib="Motion Graphics Town">二 冊 目 ・ 2023</span></button>
+    <button type="button" class="hr-book" id="hrBook3" aria-label="喧騒を開く"><span class="sp"></span><span class="pg"></span><span class="cv" style="background-image:url(kenso/01.webp)"></span><span class="nm" data-lib="喧 騒 ・ 2022">喧 騒 ・ 2022</span></button>
    </div>
   </div>
   <div class="hr-reader">
@@ -1116,7 +1119,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&projView.classList.contains(
 const hrView=document.getElementById('hrView'),hrBk=document.getElementById('hrBk'),hrStage=document.getElementById('hrStage');
 const HRAR=[9/16,9/16,800/1422];let hrAr=9/16;const HRB=[Array.from({length:25},(_,i)=>'hirose/'+String(i+1).padStart(2,'0')+'.webp'),Array.from({length:10},(_,i)=>'mgt/'+String(i+1).padStart(2,'0')+'.webp'),Array.from({length:10},(_,i)=>'kenso/'+String(i+1).padStart(2,'0')+'.webp')];let HR1=HRB[0];
 let hrLeaves=[],hrAt=0,hrSpread=true,hrPw=0,hrPh=0;
-function openHirose(){hrView.classList.remove('reading','solo');show(hrView)}
+function hrMode(lib){hrView.classList.toggle('lib',lib);hrView.querySelector('.hr-title').textContent=lib?'憶 録':'Hirose River';hrView.querySelector('.hr-sub').textContent=lib?'綴 じ た 本 を 、 捲 る':'広 瀬 川 ・ 前 橋';hrView.querySelectorAll('.hr-book .nm').forEach(n=>{const t=lib?n.dataset.lib:n.dataset.hr;if(t)n.textContent=t})}
+function openLibrary(){hrMode(true);hrView.classList.remove('reading','solo');show(hrView)}
+function openHirose(){hrMode(false);hrView.classList.remove('reading','solo');show(hrView)}
 function hrBuild(){hrZ=1;hrX=0;hrY=0;hrStage.style.transform='';const sp=innerWidth>=760&&innerWidth>innerHeight*.9;hrSpread=sp;
  const maxH=innerHeight*(innerWidth<600?.7:.76),maxW=innerWidth*(sp?.86:.86);
  hrPh=Math.min(maxH,(sp?maxW/2:maxW)/hrAr);hrPw=hrPh*hrAr;
@@ -1144,9 +1149,9 @@ function hrGo(d){const n=hrLeaves.length,max=hrSpread?n:n-1,to=Math.max(0,Math.m
   const tot=hrSpread?n+1:n;document.getElementById('hrCount').textContent=kanNum(String(hrAt+1))+' ／ '+kanNum(String(tot));
   document.getElementById('hrPrev').disabled=hrAt===0;document.getElementById('hrNext').disabled=hrSpread?hrAt===n:hrAt>=n-1})}
 function hrOpen(b){HR1=HRB[b];hrAr=HRAR[b];hrAt=0;hrView.classList.add('reading');hrBuild();HR1.forEach(f=>{const i=new Image();i.src=f})}
-function openKenso(){hrView.classList.add('solo');show(hrView);hrOpen(2)}
+function openKenso(){hrMode(false);hrView.classList.add('solo');show(hrView);hrOpen(2)}
 document.getElementById('cars').addEventListener('click',openKenso);
-[0,1].forEach(b=>document.getElementById('hrBook'+(b+1)).addEventListener('click',()=>{hrView.classList.remove('solo');HR1=HRB[b];hrAr=HRAR[b];hrAt=0;hrView.classList.add('reading');hrBuild();HR1.forEach(f=>{const i=new Image();i.src=f})}));
+[0,1,2].forEach(b=>document.getElementById('hrBook'+(b+1)).addEventListener('click',()=>{hrView.classList.remove('solo');HR1=HRB[b];hrAr=HRAR[b];hrAt=0;hrView.classList.add('reading');hrBuild();HR1.forEach(f=>{const i=new Image();i.src=f})}));
 document.getElementById('hrBack').addEventListener('click',()=>hrView.classList.remove('reading'));
 document.getElementById('hrPrev').addEventListener('click',()=>hrGo(-1));document.getElementById('hrNext').addEventListener('click',()=>hrGo(1));
 /* 寄る：ホイール・ピンチ・ダブルクリック・＋−、寄っているときはドラッグで動かす */
@@ -1216,8 +1221,9 @@ function placeRoom(pt,SW,SH,k){const FL=SH*(pt?.56:.68),P=FL/(pt?2.2:1.95),H0=FL
  {const fl=document.querySelector('.rm-floor');fl.style.top=FL+'px';fl.style.perspective=(D0*P).toFixed(1)+'px';fl.style.perspectiveOrigin=`50% ${(-1.5*P).toFixed(1)}px`;const fi=fl.firstElementChild;fi.style.height=((D0-.05)*P).toFixed(1)+'px';fi.style.setProperty('--pl',(.96*P).toFixed(1)+'px')}
  at(g('rmCase'),pt?.78:.83,.35,.66,1764/700);
  const d=at(g('rmDesk'),pt?.36:.52,.7,1.2,631/900);
- at(g('rmProj'),pt?.12:.085,pt?1.25:.9,.36,1008/900);
- at(g('rmBox'),pt?.4:.24,pt?1.25:.9,.58,554/900);
+ at(g('rmLib'),pt?.8:.1,pt?1.25:.45,.55,1022/600);
+ at(g('rmProj'),pt?.12:.215,pt?1.25:.9,.36,1008/900);
+ at(g('rmBox'),pt?.4:.345,pt?1.25:.9,.58,554/900);
  const fr=(id,cx,top,w,h)=>Object.assign(g(id).style,{left:(cx-w/2).toFixed(1)+'px',top:top.toFixed(1)+'px',width:w.toFixed(1)+'px',height:h.toFixed(1)+'px','--fw':(.03*P).toFixed(1)+'px','--mat':(.035*P).toFixed(1)+'px'});
  const winL=SW*(pt?.42:.37)-(pt?.85:1.1)*P/2,visL=Math.max(pt?0:-9999,SW/2-innerWidth/(2*k))+.12*P,gap=.2*P,h1=(pt?.4:.6)*P,w2=h1*1.5,top=FL-(pt?1.85:1.72)*P;
  const M=.11;/* 額の縁（写真の長辺×0.11）を含めて並べる */let tot=h1*(1+2*M)+gap+w2*(1+2*M),avail=winL-.12*P-visL,sc=Math.min(1,avail/tot);const a=h1*sc,b=w2*sc,x0=visL+(avail-tot*sc)/2;
@@ -1240,7 +1246,8 @@ function roomPortrait(P,fr,g){
  pl('rmCase',640,860,175,1764/700);
  // 床の段：映写機と木箱
  pl('rmProj',55,1280,190,1008/900);
- pl('rmBox',320,1280,290,554/900);
+ pl('rmBox',300,1280,270,554/900);
+ pl('rmLib',650,1280,165,1022/600);
 }
 (function(){const p=document.getElementById('rmPins'),ps=WORKS.filter(w=>/^works\/(summer|photo)-/.test(w.src||'')).slice(0,24),rr=seeded(21);ps.forEach(w=>{const i=document.createElement('i');i.style.setProperty('--im',`url("${w.src}")`);i.style.removeProperty('background');i.style.setProperty('--r',((rr()-.5)*8).toFixed(1)+'deg');p.appendChild(i)})})();
 
@@ -1311,6 +1318,7 @@ document.getElementById('rmCase').addEventListener('click',openShelf);
 document.getElementById('rmDesk').addEventListener('click',()=>show(noteView));
 document.getElementById('rmProj').addEventListener('click',()=>{pjRandom();show(projView)});
 document.getElementById('rmWall').addEventListener('click',openPins);
+document.getElementById('rmLib').addEventListener('click',openLibrary);
 document.getElementById('rmBox').addEventListener('click',()=>{location.href='https://www.instagram.com/okuroku.sora/'});
 addEventListener('resize',()=>{if(room.classList.contains('on'))fitRoom()});
 
